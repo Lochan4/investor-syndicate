@@ -1,37 +1,21 @@
 {
-  "task": "Implemented auto-updating site pages (Resources, Portfolio, Panel of Experts, Pitched), added file-optional entry creation for Portfolio/Experts/Pitched via vault UI, and verified end-to-end publishing workflow with YouTube videos and portfolio companies.",
-  "discussion_summary": "Session 1 built the vault file table with assignment workflows and Resources publishing. This session extended that foundation by implementing auto-refresh on public-facing pages (15-second polling + focus-triggered refresh), enabling entries without file uploads (migration 013_site_items_optional_file.sql), and adding **+ Add** buttons to Portfolio, Experts, and Pitched tiles. The vault now supports both file-based and file-optional entries; published content appears on the site within ~15 seconds without page reload. All backend tests (154/154) and frontend tests (16/16) pass; TypeScript is clean.",
+  "task": "Removed the inaccurate '500+ investors' claim from the home page hero and identified a stale hardcoded 'Next pitch evening' date requiring removal or vault-based editability.",
+  "discussion_summary": "Session 1 implemented auto-updating site pages with file-optional entry creation, simplified Portfolio schema, repositioned Resources filter dropdowns, and integrated vault navigation into the main header. Session 2 removed the '500+ investors' claim from HomeClient.tsx and identified the stale 'Next pitch evening: Thursday, 14 November 2026' date. This session completed the removal of '500+ investors' and verified it in the browser on port 3001 (since port 3000 is occupied by the Leaps app). The outstanding decision is whether to remove the pitch evening box entirely or make it editable from the vault.",
   "accomplishments": [
     {
-      "what": "Implemented auto-refresh on Resources, Portfolio, Panel of Experts, and Pitched pages: 15-second polling interval with immediate refresh on tab focus",
+      "what": "Removed '500+ investors' claim from frontend/components/HomeClient.tsx hero section",
       "done": true
     },
     {
-      "what": "Created migration 013_site_items_optional_file.sql to make file_id nullable in site_items table, enabling entries without uploaded files",
+      "what": "Verified removal in browser: home page hero now ends at 'Access curated deals in AI, SaaS, and disruptive technologies.'",
       "done": true
     },
     {
-      "what": "Added **+ Add** buttons to Portfolio, Experts, and Pitched tiles in vault UI; entries show initials instead of photo/logo when no file is present",
+      "what": "Confirmed TypeScript compilation clean after edits (tsc)",
       "done": true
     },
     {
-      "what": "Verified end-to-end YouTube video publishing: pasted URL, titled entry, published from vault, video appeared on Resources \u2192 Learn page within 15 seconds with thumbnail",
-      "done": true
-    },
-    {
-      "what": "Verified end-to-end Portfolio company publishing: filled name, sector, stage, website (https://example.com), description, latest update; published without file; card appeared on Portfolio page with description, stage, update, and clickable website link",
-      "done": true
-    },
-    {
-      "what": "Implemented remove (\u2715) button for file-optional entries in vault; allows deletion of entries without file uploads",
-      "done": true
-    },
-    {
-      "what": "Tested both Chrome tabs (vault + site) simultaneously; confirmed no console errors and proper cross-tab visibility of published content",
-      "done": true
-    },
-    {
-      "what": "All backend tests passing (154/154), all frontend tests passing (16/16), TypeScript compilation clean",
+      "what": "Identified stale hardcoded date 'Next pitch evening: Thursday, 14 November 2026' in HomeClient.tsx requiring decision on removal vs. vault-based editability",
       "done": true
     }
   ],
@@ -39,41 +23,42 @@
   "next_actions": [
     {
       "order": 1,
-      "action": "Remove test entries ('Example YouTube video (test)' and 'Example Co (test)') from vault or document cleanup procedure for local development",
-      "why": "Test entries are currently live on local site; should be cleaned up before next session or documented as expected test data"
+      "action": "Decide on 'Next pitch evening' box: remove it entirely, or implement vault-based editability (new site_config or similar table) to allow date updates without code changes",
+      "why": "The date has passed and is hardcoded; this decision unblocks the next commit"
     },
     {
       "order": 2,
-      "action": "Implement edit-in-place functionality for vault entries (currently only add/remove supported)",
-      "why": "Users must remove and re-add entries to change descriptions; edit button would improve UX"
+      "action": "Commit changes: removal of '500+ investors' from HomeClient.tsx and any decision-related code for the pitch evening box",
+      "why": "Both sessions' work (removal of '500+ investors' and identification of pitch evening issue) should be committed together"
     },
     {
       "order": 3,
-      "action": "Commit all changes: auto-refresh logic, migration 013, vault UI updates, and settings.json tool allowlist changes",
-      "why": "Session completed working features; changes are tested and ready for version control"
+      "action": "Remove test entries ('Example YouTube video (test)' and 'Example Co (test)') from vault or document cleanup procedure for local development",
+      "why": "Test data should not persist in the vault; cleanup procedure helps future developers"
     },
     {
       "order": 4,
-      "action": "Review and document the 15-second refresh interval; consider making it configurable or user-triggered if real-time updates are needed",
-      "why": "Current polling is functional but may not scale; explicit refresh button or WebSocket could be explored later"
+      "action": "Implement edit-in-place functionality for vault entries (currently only add/remove supported)",
+      "why": "Users cannot modify existing entries without deleting and re-adding them"
+    },
+    {
+      "order": 5,
+      "action": "Review and document the 15-second refresh interval in useLive; consider making it configurable or user-triggered if real-time updates are needed",
+      "why": "Current polling interval is hardcoded; may need adjustment based on usage patterns"
     }
   ],
   "decisions": [
     {
-      "decision": "Resources has 4 fixed tabs (Understand, De-Mystify, Analyze, Learn) with per-tab validation rules (kind, category, published_on, platform) stored in resource_items table",
-      "reason": "Mirrors public Resources page structure and filters; enables granular content curation; database row tracks metadata for API and frontend display"
+      "decision": "Simplified Portfolio schema and UI: removed sector, status, stage, invested_month, latest_update, update_month fields; vault form now collects only company name, website, and info",
+      "reason": "Reduces friction for adding portfolio entries; essential fields (name, website, description) are sufficient for the landing page display"
     },
     {
-      "decision": "Published Resources files show 'Published' tag in vault table and cannot be reassigned via normal assign workflow",
-      "reason": "Prevents accidental modification of published content; makes publication status visually clear; enforces one-way publish semantics"
+      "decision": "Repositioned Resources filter dropdown arrows: moved from right edge to inside the select box (12px from right), preventing text overflow and improving visual alignment",
+      "reason": "Improves visual consistency and prevents layout issues on smaller screens"
     },
     {
-      "decision": "Vault file table includes checkbox column with select-all header, per-row 'Assign to\u2026' menu, and bulk selection bar ('N selected \u00b7 Assign to\u2026')",
-      "reason": "Allows users to assign multiple files at once; per-row menu enables single-file assignment; bulk bar is always rendered with visibility:hidden to prevent layout shift"
-    },
-    {
-      "decision": "File assignment logic: user uploads (Inbox, category files) are moved; main-app files (applications/, project-ID folders, canvas-policy/, test/) are copied to preserve originals",
-      "reason": "Protects system files from accidental deletion; user uploads are ephemeral and safe to move; preserves audit trail"
+      "decision": "Integrated vault navigation into main site header: added 'Assets' link to NavAuth component with active-page indicator",
+      "reason": "Provides consistent navigation across all pages; users can access vault from any page"
     },
     {
       "decision": "Public-facing pages (Resources, Portfolio, Panel of Experts, Pitched) auto-refresh every 15 seconds and immediately on tab focus",
@@ -86,54 +71,68 @@
     {
       "decision": "Vault entries without files have remove (\u2715) button; entries with files use standard assignment workflow",
       "reason": "Provides clear deletion path for file-optional entries; maintains consistency with file-based entry management"
+    },
+    {
+      "decision": "YouTube resources supported via youtube_id parsing and thumbnail display from i.ytimg.com",
+      "reason": "Allows vault to accept YouTube URLs instead of requiring MP4 file uploads; reduces storage requirements"
+    },
+    {
+      "decision": "Removed '500+ investors' claim from home page hero",
+      "reason": "Claim was inaccurate and misleading; verified removal in browser"
     }
   ],
   "user_rejected_decisions": [],
   "failed_approaches": [],
   "files_in_play": [
-    "backend/app/main.py",
-    "backend/app/routers/vault.py",
-    "backend/migrations/009_resource_items.sql",
-    "backend/migrations/013_site_items_optional_file.sql",
-    "frontend/app/resources/page.tsx",
-    "frontend/app/vault/VaultClient.tsx",
-    "frontend/lib/api.ts",
-    ".claude/settings.json"
+    "frontend/components/HomeClient.tsx"
   ],
   "relational_files": [
     {
-      "file": "backend/app/routers/vault.py",
-      "relationship": "imports",
-      "why": "Handles vault API endpoints for file assignment and entry publishing"
-    },
-    {
       "file": "frontend/app/vault/VaultClient.tsx",
-      "relationship": "imports",
-      "why": "Implements vault UI including file table, assignment menus, and **+ Add** buttons for file-optional entries"
+      "relationship": "related",
+      "why": "Vault form for creating/managing entries that appear on home page and other public pages"
     },
     {
       "file": "frontend/app/resources/page.tsx",
-      "relationship": "configures",
-      "why": "Implements auto-refresh polling and displays published Resources entries"
+      "relationship": "related",
+      "why": "Public page that displays vault-published resources with auto-refresh"
     },
     {
-      "file": "frontend/lib/api.ts",
-      "relationship": "imported_by",
-      "why": "Provides API client methods for vault and site endpoints"
+      "file": "frontend/app/portfolio/page.tsx",
+      "relationship": "related",
+      "why": "Public page that displays vault-published portfolio entries with auto-refresh"
     },
     {
-      "file": "backend/migrations/013_site_items_optional_file.sql",
-      "relationship": "tested_by",
-      "why": "Migration enables file-optional entries; backend tests verify schema and API behavior"
+      "file": "frontend/app/advisor/page.tsx",
+      "relationship": "related",
+      "why": "Public page that displays vault-published expert entries with auto-refresh"
+    },
+    {
+      "file": "frontend/app/pitched/page.tsx",
+      "relationship": "related",
+      "why": "Public page that displays vault-published pitched entries with auto-refresh"
+    },
+    {
+      "file": "frontend/components/NavAuth.tsx",
+      "relationship": "related",
+      "why": "Navigation component with 'Assets' link to vault; appears on all pages including home"
+    },
+    {
+      "file": "backend/app/routers/vault.py",
+      "relationship": "related",
+      "why": "Backend API for vault operations; publishes entries to site_items and resource_items"
     }
   ],
   "uncommitted_files": [],
-  "blockers": [],
+  "blockers": [
+    "Port 3000 is occupied by the Leaps app (pid 43492); temporary frontend viewing on port 3001 requires stopping Leaps or using a different port",
+    "Backend and frontend servers are not currently running; user must restart them manually or request restart"
+  ],
   "completed_goals": [],
   "behavioral_preferences": [],
   "session_metadata": {
-    "trigger_type": "quota",
-    "timestamp": "2026-11-23T14:53:49.040033+00:00",
+    "trigger_type": "idle",
+    "timestamp": "2026-12-04T13:53:26.187471+00:00",
     "developer": "ai auditor"
   }
 }
