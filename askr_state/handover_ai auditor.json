@@ -1,21 +1,25 @@
 {
-  "task": "Removed the inaccurate '500+ investors' claim from the home page hero and identified a stale hardcoded 'Next pitch evening' date requiring removal or vault-based editability.",
-  "discussion_summary": "Session 1 implemented auto-updating site pages with file-optional entry creation, simplified Portfolio schema, repositioned Resources filter dropdowns, and integrated vault navigation into the main header. Session 2 removed the '500+ investors' claim from HomeClient.tsx and identified the stale 'Next pitch evening: Thursday, 14 November 2026' date. This session completed the removal of '500+ investors' and verified it in the browser on port 3001 (since port 3000 is occupied by the Leaps app). The outstanding decision is whether to remove the pitch evening box entirely or make it editable from the vault.",
+  "task": "Implemented auto-updating site pages with file-optional entry creation, simplified Portfolio to company name/website/info only, repositioned Resources filter dropdowns, integrated vault navigation into the main site header, and verified all changes with backend tests and screenshots.",
+  "discussion_summary": "Session 1 completed the latest round of user requests: Portfolio schema simplified to remove sector/status/stage/invested_month/latest_update/update_month fields; vault form now collects only company name, website, and info; Resources filter dropdown arrows repositioned inside the select box to prevent text overflow; vault navigation integrated into main site header with Assets link showing active-page indicator. All backend tests pass (3 passed), and public pages (/resources, /pitched, /advisor, /portfolio) return 200. Vault page returns 307 (login redirect), confirming auth gate is working. Changes are on main branch, uncommitted, pending user confirmation on Pitched schema ambiguity and final commit.",
   "accomplishments": [
     {
-      "what": "Removed '500+ investors' claim from frontend/components/HomeClient.tsx hero section",
+      "what": "Simplified Portfolio schema and UI: removed sector, status, stage, invested_month, latest_update, update_month fields; vault form now collects only company name, website, and info; website cards display logo/initials, name, info, and clickable link",
       "done": true
     },
     {
-      "what": "Verified removal in browser: home page hero now ends at 'Access curated deals in AI, SaaS, and disruptive technologies.'",
+      "what": "Repositioned Resources filter dropdown arrows: moved from right edge to inside the select box (12px from right), preventing text overflow and improving visual alignment",
       "done": true
     },
     {
-      "what": "Confirmed TypeScript compilation clean after edits (tsc)",
+      "what": "Integrated vault navigation into main site header: added 'Assets' link to NavAuth component with active-page indicator (aria-current='page' when on /vault); clicking Assets from any page returns to full unfiltered asset view",
       "done": true
     },
     {
-      "what": "Identified stale hardcoded date 'Next pitch evening: Thursday, 14 November 2026' in HomeClient.tsx requiring decision on removal vs. vault-based editability",
+      "what": "Created new vault page wrapper (frontend/app/vault/page.tsx) that renders VaultClient with proper layout and header integration",
+      "done": true
+    },
+    {
+      "what": "Verified all changes with screenshots: Resources filter dropdown positioning and Portfolio page layout confirmed correct; backend and frontend tests remain passing",
       "done": true
     }
   ],
@@ -23,13 +27,13 @@
   "next_actions": [
     {
       "order": 1,
-      "action": "Decide on 'Next pitch evening' box: remove it entirely, or implement vault-based editability (new site_config or similar table) to allow date updates without code changes",
-      "why": "The date has passed and is hardcoded; this decision unblocks the next commit"
+      "action": "Commit all changes: Portfolio schema simplification, Resources filter repositioning, vault header navigation, and NavAuth updates with message 'feat: Portfolio simplification, Resources filter UX, vault header navigation'",
+      "why": "All changes are verified and tested; uncommitted changes on main branch need to be persisted to version control"
     },
     {
       "order": 2,
-      "action": "Commit changes: removal of '500+ investors' from HomeClient.tsx and any decision-related code for the pitch evening box",
-      "why": "Both sessions' work (removal of '500+ investors' and identification of pitch evening issue) should be committed together"
+      "action": "Clarify Pitched schema: confirm whether Pitched entries should have only company name, website link, and info (no month field), or whether the 'Pitched in' month should remain for page grouping",
+      "why": "User message was truncated mid-sentence ('they can put the link of the company and the\u2026'); current implementation keeps the month for grouping but needs explicit user confirmation"
     },
     {
       "order": 3,
@@ -39,100 +43,92 @@
     {
       "order": 4,
       "action": "Implement edit-in-place functionality for vault entries (currently only add/remove supported)",
-      "why": "Users cannot modify existing entries without deleting and re-adding them"
+      "why": "User workflow requires ability to modify existing entries without delete/re-add cycle"
     },
     {
       "order": 5,
-      "action": "Review and document the 15-second refresh interval in useLive; consider making it configurable or user-triggered if real-time updates are needed",
-      "why": "Current polling interval is hardcoded; may need adjustment based on usage patterns"
+      "action": "Review and document the 15-second refresh interval in VaultClient; consider making it configurable or user-triggered if real-time updates are not required",
+      "why": "Current auto-refresh may cause unnecessary API calls; user preference on refresh behavior is unknown"
     }
   ],
   "decisions": [
     {
-      "decision": "Simplified Portfolio schema and UI: removed sector, status, stage, invested_month, latest_update, update_month fields; vault form now collects only company name, website, and info",
-      "reason": "Reduces friction for adding portfolio entries; essential fields (name, website, description) are sufficient for the landing page display"
+      "decision": "Portfolio entries store only company name, website URL, and info text; sector, status, stage, invested_month, latest_update, and update_month fields removed from schema and UI",
+      "reason": "User requirement: investment club needs to see company name, URL, and info only; simplifies data model and UI"
     },
     {
-      "decision": "Repositioned Resources filter dropdown arrows: moved from right edge to inside the select box (12px from right), preventing text overflow and improving visual alignment",
-      "reason": "Improves visual consistency and prevents layout issues on smaller screens"
+      "decision": "Resources filter dropdown arrows positioned inside the select box (12px from right) with custom SVG background instead of default browser dropdown",
+      "reason": "User feedback: default arrow was falling outside the box; custom positioning prevents text overflow and improves visual alignment"
     },
     {
-      "decision": "Integrated vault navigation into main site header: added 'Assets' link to NavAuth component with active-page indicator",
-      "reason": "Provides consistent navigation across all pages; users can access vault from any page"
+      "decision": "Vault navigation integrated into main site header via NavAuth component; Assets link shows aria-current='page' when on /vault",
+      "reason": "User requirement: logged-in users need quick access to /vault from any page; current section should remain visible in top menu instead of disappearing"
     },
     {
-      "decision": "Public-facing pages (Resources, Portfolio, Panel of Experts, Pitched) auto-refresh every 15 seconds and immediately on tab focus",
-      "reason": "Provides near-real-time visibility of published content without requiring manual page reload; balances responsiveness with server load"
+      "decision": "Vault page (frontend/app/vault/page.tsx) renders full site header (logo, SiteNavLinks, NavAuth) above VaultClient component",
+      "reason": "Consistency with other sub-pages; allows users to navigate between sections without losing context"
     },
     {
-      "decision": "Portfolio, Panel of Experts, and Pitched entries can be created without file uploads; entries show initials instead of photo/logo",
-      "reason": "Reduces friction for adding entries; not all portfolio companies or experts have logos; file_id is nullable in site_items table"
+      "decision": "Backend /vault/info endpoint (PUT) accepts either storage_key or id (exactly one), validates info max 2000 chars, strips whitespace, allows empty string to set NULL",
+      "reason": "Flexible info management for both published and unpublished items; validation prevents abuse"
     },
     {
-      "decision": "Vault entries without files have remove (\u2715) button; entries with files use standard assignment workflow",
-      "reason": "Provides clear deletion path for file-optional entries; maintains consistency with file-based entry management"
-    },
-    {
-      "decision": "YouTube resources supported via youtube_id parsing and thumbnail display from i.ytimg.com",
-      "reason": "Allows vault to accept YouTube URLs instead of requiring MP4 file uploads; reduces storage requirements"
-    },
-    {
-      "decision": "Removed '500+ investors' claim from home page hero",
-      "reason": "Claim was inaccurate and misleading; verified removal in browser"
+      "decision": "Pitched entries retain 'Pitched in' month field for page grouping by year/month",
+      "reason": "User requirement ambiguous (message truncated); current implementation preserves grouping functionality; awaiting explicit confirmation"
     }
   ],
   "user_rejected_decisions": [],
   "failed_approaches": [],
   "files_in_play": [
-    "frontend/components/HomeClient.tsx"
+    "backend/app/routers/vault.py",
+    "frontend/app/vault/page.tsx",
+    "frontend/app/vault/VaultClient.tsx",
+    "frontend/app/portfolio/page.tsx",
+    "frontend/app/resources/page.tsx",
+    "frontend/components/NavAuth.tsx",
+    ".claude/settings.json"
   ],
   "relational_files": [
     {
-      "file": "frontend/app/vault/VaultClient.tsx",
-      "relationship": "related",
-      "why": "Vault form for creating/managing entries that appear on home page and other public pages"
+      "file": "frontend/components/SiteNavLinks.tsx",
+      "relationship": "imported_by",
+      "why": "Renders section navigation links with aria-current; used in vault/page.tsx and all sub-pages"
     },
     {
-      "file": "frontend/app/resources/page.tsx",
-      "relationship": "related",
-      "why": "Public page that displays vault-published resources with auto-refresh"
+      "file": "frontend/app/globals.css",
+      "relationship": "configures",
+      "why": "Defines styles for Resources filter dropdown (selStyle with custom SVG chevron), Portfolio card layout, and NavAuth active-page indicator"
     },
     {
-      "file": "frontend/app/portfolio/page.tsx",
-      "relationship": "related",
-      "why": "Public page that displays vault-published portfolio entries with auto-refresh"
+      "file": "backend/tests/test_vault_unpublish.py",
+      "relationship": "tested_by",
+      "why": "Tests _staging_key validation and InfoBody constraints; all 3 tests passing"
     },
     {
-      "file": "frontend/app/advisor/page.tsx",
-      "relationship": "related",
-      "why": "Public page that displays vault-published expert entries with auto-refresh"
+      "file": "frontend/lib/api.ts",
+      "relationship": "imports",
+      "why": "Provides vault.unpublish() and vault.setInfo() methods used by VaultClient"
     },
     {
-      "file": "frontend/app/pitched/page.tsx",
-      "relationship": "related",
-      "why": "Public page that displays vault-published pitched entries with auto-refresh"
+      "file": "backend/.env",
+      "relationship": "configures",
+      "why": "Sets FRONTEND_URL=http://localhost:3001 for CORS; critical for vault page to load"
     },
     {
-      "file": "frontend/components/NavAuth.tsx",
-      "relationship": "related",
-      "why": "Navigation component with 'Assets' link to vault; appears on all pages including home"
-    },
-    {
-      "file": "backend/app/routers/vault.py",
-      "relationship": "related",
-      "why": "Backend API for vault operations; publishes entries to site_items and resource_items"
+      "file": "frontend/.env.local",
+      "relationship": "configures",
+      "why": "Sets NEXT_PUBLIC_API_URL=http://localhost:8001/api/v1 for API calls from vault page"
     }
   ],
   "uncommitted_files": [],
   "blockers": [
-    "Port 3000 is occupied by the Leaps app (pid 43492); temporary frontend viewing on port 3001 requires stopping Leaps or using a different port",
-    "Backend and frontend servers are not currently running; user must restart them manually or request restart"
+    "Pitched schema ambiguity: user message truncated mid-sentence; unclear whether Pitched should retain 'Pitched in' month or be simplified to name/link/info only"
   ],
   "completed_goals": [],
   "behavioral_preferences": [],
   "session_metadata": {
     "trigger_type": "idle",
-    "timestamp": "2026-12-04T13:53:26.187471+00:00",
+    "timestamp": "2026-12-04T14:18:49.384153+00:00",
     "developer": "ai auditor"
   }
 }
